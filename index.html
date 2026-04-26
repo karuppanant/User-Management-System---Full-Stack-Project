@@ -1,0 +1,61 @@
+<html>
+    <head>
+        <title>User App</title>
+    </head>
+    <body>
+        <h2>Add User</h2>
+        <form id="'userForm">
+            <input type="text" id="name" placeholder="Name"><br><br>
+            <input type="number" id="age" placeholder="age"><br><br>
+            <button type="submit"Add</button>
+        </form>
+        <h2>User List</h2>
+        <table border="1" id="table">
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Age</th>
+            </tr>
+        </table>
+        <script>
+            document.getElementById("userForm").addEventListener("submit",function(e){
+                e.preventDefault();
+                const name=document.getElementById("name").value;
+                const age=document.getElementById("age").value;
+                fetch("/users",{
+                    method:"Post",
+                    headers:{
+                        "content-type":"application/json"
+                    },
+                    body:JSON.stringify({name,age})
+                })
+                .then(res => res.text())
+                .then(() => loadusers());
+            });
+            function loaduser(){
+                fetch("/users")
+                .then(res => res.json())
+                .then(data => {
+                    let rows=`
+                    <tr>
+                        <th>id</th>
+                        <th>name</th>
+                        <th>age</th>
+                    </tr>
+                    `;
+                    data.forEach(user => {
+                        rows+= `
+                        <tr>
+                            <th>${user.id}</td>
+                            <th>${user.name}</td>
+                            <th>${user.age}</td>
+                        </tr>
+                        `;
+                    });
+                    document.getElementById("table").innerHTML = rows;
+                });
+            }
+            loadusers();
+        </script>
+    </body>
+</html>
